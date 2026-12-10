@@ -6,6 +6,19 @@
 #include <sys/ioctl.h> // ioctl manager
 #include <linux/uinput.h> // uinput commands (first argument)
 #include <string.h>
+void emit(int fd, int type, int code, int val)
+{
+   struct input_event ie;
+
+   ie.type = type;
+   ie.code = code;
+   ie.value = val;
+   /* timestamp values below are ignored */
+   ie.time.tv_sec = 0;
+   ie.time.tv_usec = 0;
+
+   write(fd, &ie, sizeof(ie));
+}
 int main(void) {
     int x = 600;
     int y = 600;
@@ -22,58 +35,40 @@ int main(void) {
     y_setup.absinfo.maximum = 1079;
     
     // set mandatory device info
-    struct uinput_setup device_setup = {0};
-    strncpy(device_setup.name, "The AI",
-        80);
-    device_setup.id.bustype = BUS_USB;
-    device_setup.id.vendor =  1337;
-    device_setup.id.product = 1;
-    device_setup.id.version = 1;
+    struct uinput_setup usetup;
+    memset(&usetup, 0, sizeof(usetup));
+    usetup.id.bustype = BUS_USB;
+    usetup.id.vendor = 0x1234; /* sample vendor */
+    usetup.id.product = 0x5678; /* sample product */
+    strcpy(usetup.name, "The AI");
 
     // set where to open the file
-    int file_descriptor = open("/dev/uinput", O_WRONLY | O_NONBLOCK);
+    int fd = open("/dev/uinput", O_WRONLY | O_NONBLOCK);
+
+    // insert repo code here
+    int i = 50;
+
+    // setup shit
+    ioctl(fd, UI_SET_EVBIT, EV_KEY);
+    ioctl(fd, UI_SET_KEYBIT, BTN_LEFT);
+
+    ioctl(fd, UI_ABS_SETUP, &x_setup);
+    ioctl(fd, UI_ABS_SETUP, &y_setup);
+
+    ioctl(fd, UI_SET_EVBIT, EV_ABS);
+    ioctl(fd, UI_SET_ABSBIT, ABS_X);
+    ioctl(fd, UI_SET_ABSBIT, ABS_Y);
+
+    ioctl(fd, UI_DEV_SETUP, &usetup);
+    ioctl(fd, UI_DEV_CREATE);
     
-    // error check lol
-    if (file_descriptor == -1){
-        perror("open");
-        return 1;
-    }
-
-    // 50 updates later... yeah just saying everything the device is capable of doing
-    ioctl(file_descriptor, UI_SET_EVBIT, EV_KEY);
-    ioctl(file_descriptor, UI_SET_EVBIT, EV_ABS);
-    ioctl(file_descriptor, UI_SET_KEYBIT, BTN_LEFT);
-    ioctl(file_descriptor, UI_SET_ABSBIT, ABS_X);
-    ioctl(file_descriptor, UI_SET_ABSBIT, ABS_Y);
-    ioctl(file_descriptor, UI_ABS_SETUP, &x_setup);
-    ioctl(file_descriptor, UI_ABS_SETUP, &y_setup);
-    ioctl(file_descriptor, UI_DEV_SETUP, &device_setup);
-
-    // create the device with all previously stated settings
-    ioctl(file_descriptor, UI_DEV_CREATE);
-
-    // error check that gets tripped when running, no matter which part of the updates I put it always errors
-    if (ioctl(file_descriptor, UI_SET_EVBIT, EV_KEY) == -1){
-        perror("Documentation");
-        return 1;
-    }
-    
-    // making an event that moves to pixel 600, 600
-    struct input_event event = {0};
-    event.type = EV_ABS;
-    event.code = ABS_X;
-    event.value = 600;
-    write(file_descriptor, &event, sizeof(event));
-    event.type = EV_ABS;
-    event.code = ABS_Y;
-    event.value = 600;
-
-    // synchronizing changes to effectuate them (idfk if I spelled effectuate right but whatever)
-    write(file_descriptor, &event, sizeof(event));
-    event.type = EV_SYN;
-    event.code = SYN_REPORT;
-    event.value = 0;
-    write(file_descriptor, &event, sizeof(event));
+    // executed shit
+    while (i--) {
+        emit(fd, EV_ABS, ABS_X, 200);
+        emit(fd, EV_ABS, ABS_Y, 200);
+        emit(fd, EV_SYN, SYN_REPORT, 0);
+        usleep(15000);
+   }
 
     printf("goodbye");
     // aka "get fucked"
