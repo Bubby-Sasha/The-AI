@@ -57,7 +57,7 @@ int main(void) {
         perror("Documentation");
         return 1;
     }
-
+    
     // making an event that moves to pixel 600, 600
     struct input_event event = {0};
     event.type = EV_ABS;
