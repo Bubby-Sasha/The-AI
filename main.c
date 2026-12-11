@@ -69,8 +69,8 @@ int main(void)
     sleep(1);
 
     // First event!!
-    emit(fd, EV_ABS, ABS_X, 600);
-    emit(fd, EV_ABS, ABS_Y, 600);
+    emit(fd, EV_ABS, ABS_X, 678);
+    emit(fd, EV_ABS, ABS_Y, 301);
     emit(fd, EV_SYN, SYN_REPORT, 0);
 
     /*
