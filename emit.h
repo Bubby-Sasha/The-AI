@@ -1,0 +1,1 @@
+void emit(int fd, int type, int code, int val);
