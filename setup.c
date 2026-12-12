@@ -5,10 +5,10 @@
 #include <sys/ioctl.h> // ioctl manager
 #include <linux/uinput.h> // uinput commands (first argument)
 #include <string.h>
+extern int laptop;
 
 static inline int setup_ioctl(void){
     struct uinput_setup usetup;
-
     // Inserting the device screen limits
     struct uinput_abs_setup x_setup = {0};
     x_setup.code = ABS_X;
@@ -18,6 +18,7 @@ static inline int setup_ioctl(void){
     struct uinput_abs_setup y_setup = {0};
     y_setup.code = ABS_Y;
     y_setup.absinfo.minimum = 1;
+
     y_setup.absinfo.maximum = 1080;
 
     // Opening the file

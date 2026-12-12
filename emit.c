@@ -9,7 +9,7 @@
 
 #define setup
 
-inline void emit(int fd, int type, int code, int val)
+static inline void emit(int fd, int type, int code, int val)
 {
     struct input_event ie;
 
