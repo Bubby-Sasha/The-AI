@@ -1,0 +1,2 @@
+sudo timeout 1800 ./main
+sudo pkill -f ./main

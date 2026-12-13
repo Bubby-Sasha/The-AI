@@ -18,7 +18,6 @@ static inline int setup_ioctl(void){
     struct uinput_abs_setup y_setup = {0};
     y_setup.code = ABS_Y;
     y_setup.absinfo.minimum = 1;
-
     y_setup.absinfo.maximum = 1080;
 
     // Opening the file

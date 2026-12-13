@@ -10,3 +10,9 @@ Pixels (monitor):
 Single cell: 670, 300 -> 693, 323
 Single cell zerod: 0, 0 -> 23, 23
 Single cell size: 24x24
+
+Game Over color pixel: 786, 265
+Game Over color RGB: 0, 0, 0
+Reset color RGB: 212, 194, 24
+Win color pixel: 786, 259
+Win color RGB: 46, 46, 6
